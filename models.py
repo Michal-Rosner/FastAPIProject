@@ -13,10 +13,13 @@ class User(Base):
     password = Column(String, nullable=False)
     email = Column(String, unique=True, nullable=False, index=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
-    role = Column(String, nullable=False, default="developer")
+    role = Column(String, nullable=False, default="user")
     is_active = Column(Boolean, default=True)
 
     tasks = relationship("Task", back_populates="user")
+    notes = relationship("Note", back_populates="user")
+
+
 class Project(Base):
     __tablename__ = "projects"
 
@@ -42,3 +45,17 @@ class Task(Base):
 
     user = relationship("User", back_populates="tasks")
     project = relationship("Project", back_populates="tasks")
+    notes = relationship("Note", back_populates="task", cascade="all, delete-orphan")
+
+
+class Note(Base):
+    __tablename__ = "notes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    content = Column(Text, nullable=False)
+    task_id = Column(Integer, ForeignKey("tasks.id"), nullable=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    task = relationship("Task", back_populates="notes")
+    user = relationship("User", back_populates="notes")

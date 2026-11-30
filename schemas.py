@@ -1,8 +1,6 @@
-
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, EmailStr
 
 
 class LoginRequest(BaseModel):
@@ -13,6 +11,7 @@ class LoginRequest(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
 
 # ---------- Users ----------
 class UserBase(BaseModel):
@@ -31,6 +30,7 @@ class UserCreate(BaseModel):
 class UserResponse(BaseModel):
     id: int
     username: str
+    role: str
 
     class Config:
         from_attributes = True
@@ -69,6 +69,25 @@ class TaskCreate(TaskBase):
 
 
 class TaskResponse(TaskBase):
+    id: int
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ---------- Notes ----------
+class NoteBase(BaseModel):
+    content: str
+    task_id: Optional[int] = None
+    user_id: Optional[int] = None
+
+
+class NoteCreate(NoteBase):
+    pass
+
+
+class NoteResponse(NoteBase):
     id: int
     created_at: datetime
 
