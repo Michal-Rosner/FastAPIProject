@@ -1,8 +1,14 @@
+import os
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy.orm import declarative_base, sessionmaker
 
-# ברירת מחדל — PostgreSQL:
-DATABASE_URL = "postgresql://postgres:michalr2007@localhost:5432/fastapidb"
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    raise ValueError("DATABASE_URL is not set in .env")
+
 engine = create_engine(DATABASE_URL)
 
 # תיעוד עבודה מקומית עם SQLite (לשימוש זמני להסיר את ה-# ולהעיר את PostgreSQL):
