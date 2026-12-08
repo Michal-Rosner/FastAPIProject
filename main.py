@@ -168,6 +168,24 @@ def delete_user(
     return crud.delete_user(db, user_id)
 
 
+@app.put("/users/{user_id}/role", response_model=schemas.UserResponse)
+def update_user_role(
+    user_id: int,
+    body: schemas.RoleUpdate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    require_manager(current_user)  # רק מנהל יכול לשנות תפקיד
+    if user_id == current_user.id:
+        # מונע ממנהל להוריד לעצמו את ההרשאות בטעות
+        raise HTTPException(status_code=400, detail="You cannot change your own role")
+    user = crud.get_user(db, user_id)
+    user.role = body.role
+    db.commit()
+    db.refresh(user)
+    return user
+
+
 # ---------- Projects ----------
 @app.post("/projects", response_model=schemas.ProjectResponse, status_code=201)
 def create_project(

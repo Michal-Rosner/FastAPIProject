@@ -24,6 +24,7 @@ const SERVER_MESSAGES = {
   'Invalid status': 'סטטוס לא תקין',
   'Invalid priority': 'עדיפות לא תקינה',
   'Username or Email already exists': 'שם המשתמש או האימייל כבר קיימים',
+  'You cannot change your own role': 'אי אפשר לשנות את התפקיד של עצמך',
 };
 
 // Turns a FastAPI error ({ detail: "..." } or a validation list) into one Hebrew message.

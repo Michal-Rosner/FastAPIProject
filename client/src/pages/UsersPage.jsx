@@ -5,10 +5,11 @@ import { ROLE_NAMES } from '../auth/permissions';
 import Can from '../auth/Can';
 
 export default function UsersPage() {
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, hasPermission } = useAuth();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
 
   useEffect(() => {
     api
@@ -29,12 +30,39 @@ export default function UsersPage() {
     }
   }
 
+  async function changeRole(id, role) {
+    setError('');
+    setMessage('');
+    try {
+      const { data } = await api.put(`/users/${id}/role`, { role });
+      setUsers((prev) => prev.map((u) => (u.id === id ? data : u)));
+      setMessage(`התפקיד של ${data.username} שונה ל${ROLE_NAMES[data.role]}. השינוי ייכנס לתוקף בהתחברות הבאה שלו.`);
+    } catch (err) {
+      if (![401, 403].includes(err.response?.status)) setError(errorMessage(err, 'שינוי התפקיד נכשל'));
+    }
+  }
+
+  const roleCell = (u) => {
+    const roleName = ROLE_NAMES[u.role] ?? u.role;
+    // A manager can change everyone's role except their own.
+    if (!hasPermission('users:set-role') || u.id === currentUser.id) return roleName;
+    return (
+      <select value={u.role} onChange={(e) => changeRole(u.id, e.target.value)} aria-label={`תפקיד של ${u.username}`}>
+        {!ROLE_NAMES[u.role] && <option value={u.role}>{u.role}</option>}
+        {Object.entries(ROLE_NAMES).map(([key, name]) => (
+          <option key={key} value={key}>{name}</option>
+        ))}
+      </select>
+    );
+  };
+
   if (loading) return <p>טוען משתמשים...</p>;
 
   return (
     <section>
       <h1>משתמשים</h1>
       {error && <div className="alert alert-error">{error}</div>}
+      {message && <div className="alert alert-info">{message}</div>}
       <table className="table">
         <thead>
           <tr>
@@ -49,7 +77,7 @@ export default function UsersPage() {
             <tr key={u.id}>
               <td>{u.id}</td>
               <td>{u.username}</td>
-              <td>{ROLE_NAMES[u.role] ?? u.role}</td>
+              <td>{roleCell(u)}</td>
               <Can permission="users:delete">
                 <td>
                   {u.id !== currentUser.id && (

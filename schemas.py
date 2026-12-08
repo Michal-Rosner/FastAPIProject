@@ -1,6 +1,6 @@
 from pydantic import BaseModel, EmailStr
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 
 
 class LoginRequest(BaseModel):
@@ -39,6 +39,10 @@ class UserResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class RoleUpdate(BaseModel):
+    role: Literal["manager", "secretary", "user"]
 
 
 # ---------- Projects ----------
