@@ -3,7 +3,14 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 import crud, models, schemas
 from database import get_db
-from security import verify_password, create_access_token, decode_access_token
+from security import (
+    verify_password,
+    create_access_token,
+    create_refresh_token,
+    decode_access_token,
+    decode_refresh_token,
+    revoke_refresh_token,
+)
 
 app = FastAPI(title="Task Manager API")
 # models.Base.metadata.create_all(bind=engine)
@@ -83,8 +90,41 @@ def login(credentials: schemas.LoginRequest, db: Session = Depends(get_db)):
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    access_token = create_access_token(subject=str(user.id))
-    return {"access_token": access_token, "token_type": "bearer"}
+    return issue_tokens(user)
+
+
+def issue_tokens(user: models.User) -> dict:
+    return {
+        "access_token": create_access_token(subject=str(user.id), role=user.role, username=user.username),
+        "refresh_token": create_refresh_token(subject=str(user.id)),
+        "token_type": "bearer",
+    }
+
+
+@app.post("/auth/refresh", response_model=schemas.TokenResponse)
+def refresh(body: schemas.RefreshRequest, db: Session = Depends(get_db)):
+    invalid_refresh = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid or expired refresh token",
+    )
+    payload = decode_refresh_token(body.refresh_token)
+    if payload is None:
+        raise invalid_refresh
+
+    user = db.query(models.User).filter(models.User.id == int(payload["sub"])).first()
+    if user is None or not user.is_active:
+        raise invalid_refresh
+
+    # Rotation: כל refresh token משמש פעם אחת בלבד.
+    revoke_refresh_token(payload)
+    return issue_tokens(user)
+
+
+@app.post("/auth/logout", status_code=204)
+def logout(body: schemas.RefreshRequest):
+    payload = decode_refresh_token(body.refresh_token)
+    if payload is not None:
+        revoke_refresh_token(payload)
 
 
 # ---------- Users ----------
