@@ -2,7 +2,7 @@
 // Matches the rules in the FastAPI server; the server still checks every request.
 const ROLE_PERMISSIONS = {
   // Full access.
-  manager: ['tasks:write', 'projects:write', 'users:view', 'users:delete'],
+  manager: ['tasks:write', 'projects:write', 'users:view', 'users:delete', 'users:set-role'],
   // Read-only access to everything.
   secretary: ['users:view'],
   // Can create, edit and delete their own tasks only.
