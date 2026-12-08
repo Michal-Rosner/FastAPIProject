@@ -57,3 +57,15 @@ uvicorn main:app --reload
 
 
 לאחר ההרצה, השרת זמין בכתובת http://127.0.0.1:8000 וממשק ה-Swagger בכתובת http://127.0.0.1:8000/docs.
+
+צד לקוח (React)
+
+בתיקיית client נמצא צד הלקוח: התחברות עם JWT, refresh token, הרשאות לפי תפקיד, התנתקות אוטומטית אחרי 15 דקות ללא פעילות, ודפי 401/403/404.
+כשהשרת פועל, מריצים בטרמינל נוסף:
+
+cd client
+npm install
+npm run dev
+
+
+ופותחים את http://localhost:5173. פרטים נוספים ב-client/README.md.
