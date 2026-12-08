@@ -1,0 +1,22 @@
+Commit messages (oldest first)
+==============================
+
+Server (FastAPI)
+----------------
+f6564f4  2026-11-23  Initial commit
+e11579d  2026-12-01  Add README, RBAC implementation, and notes migration
+2152429  2026-12-01  Add .env.example and finalize FastAPI RBAC project
+e9c10da  2026-12-01  Update README
+
+Client (React) and server changes for the client
+-------------------------------------------------
+c23e4fe  2026-12-08  Add refresh tokens and role claim to JWT
+7d64abc  2026-12-08  Add React client
+8a45606  2026-12-08  Remove old .bak backup files
+8e2f058  2026-12-08  Let a manager change a user's role
+3fdfdd4  2026-12-08  Remove database password from alembic.ini
+877ca69  2026-12-08  Move server code into server/ folder
+         2026-12-08  Add commits.txt with the list of commit messages
+
+Each group of changes was made on its own branch and merged into main
+through a pull request ("Merge pull request #N ..." commits).
