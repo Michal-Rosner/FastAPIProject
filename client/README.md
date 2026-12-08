@@ -1,10 +1,10 @@
 # פרויקט React – אימות והרשאות עם JWT
 
-צד לקוח (React + Vite) לשרת ה-FastAPI שבתיקייה הראשית של המאגר: ניהול משימות, פרויקטים ומשתמשים.
+צד לקוח (React + Vite) לשרת ה-FastAPI שבתיקיית `server`: ניהול משימות, פרויקטים ומשתמשים.
 
 ## הרצה
 
-1. מריצים את שרת ה-FastAPI (בתיקייה הראשית של המאגר):
+1. מריצים את שרת ה-FastAPI (בתיקיית `server`):
    ```bash
    .venv\Scripts\activate
    uvicorn main:app --port 8000
